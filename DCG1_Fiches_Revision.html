@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCG 1 — Fondamentaux du droit</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222d;
+    --orange: #ff6b2b;
+    --orange-dim: rgba(255,107,43,0.12);
+    --blue: #4f8ef7;
+    --blue-dim: rgba(79,142,247,0.12);
+    --green: #3ecf8e;
+    --green-dim: rgba(62,207,142,0.12);
+    --red: #f75c5c;
+    --red-dim: rgba(247,92,92,0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --yellow: #fbbf24;
+    --yellow-dim: rgba(251,191,36,0.12);
+    --text: #e8e8f0;
+    --text-dim: #8888aa;
+    --border: rgba(255,255,255,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(15,15,19,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--orange);
+    letter-spacing: -0.5px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-links::-webkit-scrollbar { display: none; }
+
+  .nav-link {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-dim);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    border-color: var(--border);
+    background: var(--surface);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 120px 24px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: var(--orange-dim);
+    border: 1px solid rgba(255,107,43,0.3);
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 7vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--orange) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    max-width: 900px;
+    margin: 0 auto 60px;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .progress-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .progress-item .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--orange);
+    line-height: 1;
+  }
+
+  .progress-item .label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* MAIN */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* CHAPTER */
+  .chapter {
+    margin-bottom: 64px;
+  }
+
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chapter-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .chapter-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .chapter-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* CARDS GRID */
+  .cards {
+    display: grid;
+    gap: 16px;
+  }
+
+  .cards-2 { grid-template-columns: 1fr 1fr; }
+  .cards-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  @media (max-width: 600px) {
+    .cards-2, .cards-3 { grid-template-columns: 1fr; }
+    .progress-bar { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .card p, .card li {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .card ul { padding-left: 16px; }
+  .card li { margin-bottom: 4px; }
+
+  /* HIGHLIGHT CARD */
+  .card.highlight-orange { border-color: rgba(255,107,43,0.3); background: var(--orange-dim); }
+  .card.highlight-blue { border-color: rgba(79,142,247,0.3); background: var(--blue-dim); }
+  .card.highlight-green { border-color: rgba(62,207,142,0.3); background: var(--green-dim); }
+  .card.highlight-red { border-color: rgba(247,92,92,0.3); background: var(--red-dim); }
+  .card.highlight-purple { border-color: rgba(167,139,250,0.3); background: var(--purple-dim); }
+  .card.highlight-yellow { border-color: rgba(251,191,36,0.3); background: var(--yellow-dim); }
+
+  /* DEFINITION BOX */
+  .def-box {
+    background: var(--surface2);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+
+  .def-box .def-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 8px;
+  }
+
+  .def-box p {
+    font-size: 14px;
+    color: var(--text);
+    font-style: italic;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 16px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-dim);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  td:first-child { color: var(--text); font-weight: 500; }
+
+  /* PYRAMID */
+  .pyramid {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 16px 0;
+  }
+
+  .pyr-level {
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pyr-1 { background: rgba(255,107,43,0.25); border: 1px solid rgba(255,107,43,0.4); color: #ff8f5a; }
+  .pyr-2 { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
+  .pyr-3 { background: rgba(79,142,247,0.15); border: 1px solid rgba(79,142,247,0.3); color: #7baff9; }
+  .pyr-4 { background: rgba(62,207,142,0.15); border: 1px solid rgba(62,207,142,0.3); color: #3ecf8e; }
+  .pyr-5 { background: rgba(167,139,250,0.15); border: 1px solid rgba(167,139,250,0.3); color: #a78bfa; }
+  .pyr-6 { background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text-dim); }
+
+  .pyr-arrow {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px;
+  }
+
+  .tag-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(255,107,43,0.3); }
+  .tag-blue { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(79,142,247,0.3); }
+  .tag-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.3); }
+  .tag-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(247,92,92,0.3); }
+
+  /* ALERT */
+  .alert {
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 13px;
+  }
+
+  .alert-icon { font-size: 18px; flex-shrink: 0; line-height: 1.4; }
+  .alert-orange { background: var(--orange-dim); border: 1px solid rgba(255,107,43,0.3); }
+  .alert-red { background: var(--red-dim); border: 1px solid rgba(247,92,92,0.3); }
+  .alert-green { background: var(--green-dim); border: 1px solid rgba(62,207,142,0.3); }
+  .alert-blue { background: var(--blue-dim); border: 1px solid rgba(79,142,247,0.3); }
+
+  /* GIOC GRID */
+  .gioc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 600px) { .gioc-grid { grid-template-columns: 1fr 1fr; } }
+
+  .gioc-item {
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+
+  .gioc-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .gioc-name {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .gioc-desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 28px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 13px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">DCG 1</div>
+  <div class="nav-links">
+    <a href="#ch1" class="nav-link">Ch.1 Règle de droit</a>
+    <a href="#ch2" class="nav-link">Ch.2 Sources internationales</a>
+    <a href="#ch3" class="nav-link">Ch.3 Sources nationales</a>
+    <a href="#ch4" class="nav-link">Ch.4 Hiérarchie</a>
+    <a href="#pieges" class="nav-link">⚠️ Pièges</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">Réforme 2026-2027 · DUNOD 6e édition</div>
+  <h1>Fondamentaux<br>du droit</h1>
+  <p>Toutes tes fiches de révision DCG 1 — claires, complètes, prêtes pour l'examen.</p>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-item">
+    <div class="num">4</div>
+    <div class="label">Chapitres</div>
+  </div>
+  <div class="progress-item">
+    <div class="num">GIOC</div>
+    <div class="label">Caractères clés</div>
+  </div>
+  <div class="progress-item">
+    <div class="num">6</div>
+    <div class="label">Niveaux pyramide</div>
+  </div>
+  <div class="progress-item">
+    <div class="num">DCG</div>
+    <div class="label">Candidat libre</div>
+  </div>
+</div>
+
+<main>
+
+<!-- ==================== CHAPITRE 1 ==================== -->
+<div class="chapter" id="ch1">
+  <div class="chapter-header">
+    <div class="chapter-num" style="background:rgba(255,107,43,0.15);color:var(--orange);">1</div>
+    <div>
+      <div class="chapter-title">La règle de droit</div>
+      <div class="chapter-sub">Définition · Caractères · Finalités · Morale</div>
+    </div>
+  </div>
+
+  <div class="section-title">Droit objectif vs Droits subjectifs</div>
+  <div class="cards cards-2">
+    <div class="card highlight-blue">
+      <div class="card-label" style="color:var(--blue)">Droit objectif</div>
+      <h3>L'ensemble des règles</h3>
+      <p>L'ensemble des règles juridiques qui organisent la société. C'est le système entier.</p>
+      <br>
+      <p style="color:var(--blue)">→ Ex : le Code civil, le Code pénal</p>
+    </div>
+    <div class="card highlight-purple">
+      <div class="card-label" style="color:var(--purple)">Droits subjectifs</div>
+      <h3>Mes droits personnels</h3>
+      <p>Les prérogatives (pouvoirs) reconnus à un individu par le droit objectif.</p>
+      <br>
+      <p style="color:var(--purple)">→ Ex : mon droit de propriété, ma vie privée</p>
+    </div>
+  </div>
+
+  <div class="alert alert-orange" style="margin-top:12px">
+    <span class="alert-icon">⚡</span>
+    <span><strong>ASTUCE :</strong> Objectif = les règles de la société / Subjectif = mes droits en tant que personne</span>
+  </div>
+
+  <div class="section-title">Les 4 caractères G.I.O.C.</div>
+  <div class="gioc-grid">
+    <div class="gioc-item" style="background:rgba(255,107,43,0.1);border-color:rgba(255,107,43,0.3)">
+      <div class="gioc-letter" style="color:var(--orange)">G</div>
+      <div class="gioc-name">Générale</div>
+      <div class="gioc-desc">S'applique à toutes les situations similaires, pas à un cas précis</div>
+    </div>
+    <div class="gioc-item" style="background:rgba(79,142,247,0.1);border-color:rgba(79,142,247,0.3)">
+      <div class="gioc-letter" style="color:var(--blue)">I</div>
+      <div class="gioc-name">Impersonnelle</div>
+      <div class="gioc-desc">Ne vise pas une personne précise mais toute personne dans une situation donnée</div>
+    </div>
+    <div class="gioc-item" style="background:rgba(62,207,142,0.1);border-color:rgba(62,207,142,0.3)">
+      <div class="gioc-letter" style="color:var(--green)">O</div>
+      <div class="gioc-name">Obligatoire</div>
+      <div class="gioc-desc">S'impose à tous, on ne peut pas choisir de l'ignorer</div>
+    </div>
+    <div class="gioc-item" style="background:rgba(247,92,92,0.1);border-color:rgba(247,92,92,0.3)">
+      <div class="gioc-letter" style="color:var(--red)">C</div>
+      <div class="gioc-name">Coercitive</div>
+      <div class="gioc-desc">Sa violation est sanctionnée par l'État (amende, prison...)</div>
+    </div>
+  </div>
+
+  <div class="alert alert-red">
+    <span class="alert-icon">⚠️</span>
+    <span><strong>PIÈGE :</strong> Coercitif ≠ automatique. Il faut toujours une action en justice — nul ne peut se faire justice lui-même.</span>
+  </div>
+
+  <div class="section-title">Droit vs Morale</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th></th><th>Règle de DROIT</th><th>Règle MORALE</th></tr>
+      <tr><td>Source</td><td>Le législateur (lois, codes)</td><td>Conscience individuelle/collective</td></tr>
+      <tr><td>But</td><td>Assurer l'ordre et la paix sociale</td><td>Guider le comportement</td></tr>
+      <tr><td>Sanction</td><td>Extérieure — prononcée par l'État</td><td>Intérieure — remords, culpabilité</td></tr>
+      <tr><td>Obligatoire ?</td><td>Oui, pour tous</td><td>Non, dépend de la conscience</td></tr>
+      <tr><td>Exemple</td><td>Art. 1240 C.civ. — responsabilité civile</td><td>La politesse, la courtoisie</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-green" style="margin-top:16px">
+    <span class="alert-icon">💡</span>
+    <span><strong>ASTUCE :</strong> "Un juge peut-il me condamner ?" → OUI = Juridique / NON = Moral</span>
+  </div>
+
+  <div class="section-title">Finalités du droit</div>
+  <div class="cards cards-3">
+    <div class="card"><p class="card-label" style="color:var(--orange)">Personnes</p><h3>Sécurité des personnes</h3><p>Protéger chaque individu dans ses activités. Ex : assurance auto obligatoire</p></div>
+    <div class="card"><p class="card-label" style="color:var(--blue)">Biens</p><h3>Sécurité des biens</h3><p>Protéger le patrimoine. Ex : art. 544 C.civ. — droit de propriété</p></div>
+    <div class="card"><p class="card-label" style="color:var(--green)">Stabilité</p><h3>Stabilité juridique</h3><p>Maintenir ce qui a été établi. Ex : le CDI crée une relation durable</p></div>
+    <div class="card"><p class="card-label" style="color:var(--purple)">Économie</p><h3>Organisation économique</h3><p>Réguler les échanges. Ex : droit de la concurrence</p></div>
+    <div class="card"><p class="card-label" style="color:var(--yellow)">Politique</p><h3>Organisation politique</h3><p>Gouverner la société. Ex : règles électorales, libertés publiques</p></div>
+    <div class="card"><p class="card-label" style="color:var(--red)">Social</p><h3>Organisation sociale</h3><p>Encadrer les relations sociales. Ex : mariage, divorce, famille</p></div>
+  </div>
+</div>
+
+<!-- ==================== CHAPITRE 2 ==================== -->
+<div class="chapter" id="ch2">
+  <div class="chapter-header">
+    <div class="chapter-num" style="background:rgba(79,142,247,0.15);color:var(--blue);">2</div>
+    <div>
+      <div class="chapter-title">Les sources internationales du droit</div>
+      <div class="chapter-sub">Traités · Droit européen · Règlement vs Directive · JOUE</div>
+    </div>
+  </div>
+
+  <div class="section-title">Les traités internationaux</div>
+  <div class="def-box">
+    <div class="def-title">Définition DCG</div>
+    <p>Un traité international est un accord écrit entre États souverains fixant des règles obligatoires pour les situations relevant de son champ d'application.</p>
+  </div>
+
+  <div class="cards cards-2">
+    <div class="card">
+      <h3>Pour s'appliquer en France</h3>
+      <ul>
+        <li>Signé par le gouvernement</li>
+        <li>Ratifié par le Président de la République</li>
+        <li>Autorisation du Parlement (certains traités)</li>
+        <li>Publié au Journal Officiel (JO)</li>
+      </ul>
+    </div>
+    <div class="card highlight-orange">
+      <h3>Principes du droit européen</h3>
+      <p><strong style="color:var(--orange)">Primauté</strong> : le droit de l'UE est supérieur au droit national</p>
+      <br>
+      <p><strong style="color:var(--orange)">Effet direct</strong> : crée des droits directement pour les citoyens</p>
+    </div>
+  </div>
+
+  <div class="section-title">Règlement européen vs Directive</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th></th><th>RÈGLEMENT 🇪🇺</th><th>DIRECTIVE 📋</th></tr>
+      <tr><td>À qui ?</td><td>Tout le monde (citoyens, États)</td><td>Les États membres UNIQUEMENT</td></tr>
+      <tr><td>Application</td><td>Directe et immédiate</td><td>Après transposition dans chaque État</td></tr>
+      <tr><td>Transposition ?</td><td>❌ NON</td><td>✅ OUI obligatoire</td></tr>
+      <tr><td>Liberté des États</td><td>Aucune</td><td>Libre sur la forme et les moyens</td></tr>
+      <tr><td>Obligatoire sur</td><td>Tous ses éléments</td><td>Le résultat à atteindre seulement</td></tr>
+      <tr><td>Exemple</td><td>CE n°834/2007 — produits bio</td><td>Directive LMD — licence/master/doctorat</td></tr>
+    </table>
+  </div>
+
+  <div class="cards cards-2" style="margin-top:16px">
+    <div class="alert alert-red" style="margin:0">
+      <span class="alert-icon">❌</span>
+      <div>
+        <strong>FAUX :</strong> "La directive s'adresse aux ressortissants"<br>
+        <span>Elle s'adresse aux États uniquement</span>
+      </div>
+    </div>
+    <div class="alert alert-red" style="margin:0">
+      <span class="alert-icon">❌</span>
+      <div>
+        <strong>FAUX :</strong> "Le règlement doit être transposé"<br>
+        <span>Seule la directive nécessite une transposition</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-blue">
+    <span class="alert-icon">📰</span>
+    <span><strong>JOUE</strong> = Journal Officiel de l'Union Européenne. Tous les règlements et directives y sont publiés. Sans publication au JOUE → le texte n'est pas valable officiellement.</span>
+  </div>
+</div>
+
+<!-- ==================== CHAPITRE 3 ==================== -->
+<div class="chapter" id="ch3">
+  <div class="chapter-header">
+    <div class="chapter-num" style="background:rgba(62,207,142,0.15);color:var(--green);">3</div>
+    <div>
+      <div class="chapter-title">Les sources nationales du droit</div>
+      <div class="chapter-sub">Bloc de constitutionnalité · Loi · Ordonnances · Règlements · Sources indirectes</div>
+    </div>
+  </div>
+
+  <div class="section-title">Le bloc de constitutionnalité</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Texte</th><th>Date</th><th>Ce qu'il protège</th></tr>
+      <tr><td>Constitution</td><td>1958</td><td>Organisation des pouvoirs publics, droits fondamentaux</td></tr>
+      <tr><td>Préambule de la Constitution</td><td>1946</td><td>Droits sociaux (travail, santé, éducation...)</td></tr>
+      <tr><td>DDHC</td><td>1789</td><td>Liberté, égalité, propriété, sûreté</td></tr>
+      <tr><td>Déclaration universelle des droits de l'homme</td><td>1948</td><td>Droits de tous les humains dans le monde</td></tr>
+      <tr><td>Convention européenne de sauvegarde des DH (CEDH)</td><td>1950</td><td>Droits fondamentaux des Européens</td></tr>
+      <tr><td>Principes fondamentaux des lois de la République</td><td>—</td><td>Dignité humaine, droits de la défense...</td></tr>
+      <tr><td>Charte de l'environnement</td><td>2004</td><td>Droit à un environnement sain</td></tr>
+    </table>
+  </div>
+
+  <div class="section-title">La loi</div>
+  <div class="cards cards-2">
+    <div class="card">
+      <h3>Élaboration d'une loi</h3>
+      <ul>
+        <li><strong>Initiative</strong> : Gouvernement (projet) ou Parlement (proposition)</li>
+        <li><strong>1ère lecture</strong> : AN + Sénat → navette si désaccord</li>
+        <li><strong>2ème lecture</strong> : Commission mixte paritaire</li>
+        <li><strong>Contrôle</strong> : Conseil constitutionnel (si saisi)</li>
+        <li><strong>Promulgation</strong> : Président de la République</li>
+        <li><strong>Publication</strong> : Journal Officiel → applicable</li>
+      </ul>
+    </div>
+    <div class="card highlight-green">
+      <h3>Article 34 — Domaine de la loi</h3>
+      <p><strong style="color:var(--green)">Entièrement réservé à la loi :</strong><br>Droit pénal, impôts, nationalité, régime électoral</p>
+      <br>
+      <p><strong style="color:var(--green)">Partiellement réservé :</strong><br>Parlement fixe les principes, gouvernement précise par décret<br>→ Droit du travail, Sécurité sociale</p>
+    </div>
+  </div>
+
+  <div class="section-title">Loi impérative vs Loi supplétive</div>
+  <div class="cards cards-2">
+    <div class="card highlight-red">
+      <div class="card-label" style="color:var(--red)">⛔ Loi impérative</div>
+      <h3>Impossible d'y déroger</h3>
+      <p>D'ordre public. Même si tout le monde est d'accord → impossible.</p>
+      <br>
+      <p style="color:var(--red)">→ Ex : SMIC, interdiction travail des enfants</p>
+      <br>
+      <p style="font-size:12px">Art. 6 C.civ.</p>
+    </div>
+    <div class="card highlight-green">
+      <div class="card-label" style="color:var(--green)">✅ Loi supplétive</div>
+      <h3>S'applique par défaut seulement</h3>
+      <p>Disparaît dès que les parties ont prévu autre chose.</p>
+      <br>
+      <p style="color:var(--green)">→ Ex : régime matrimonial (communauté réduite aux acquêts par défaut)</p>
+      <br>
+      <p style="font-size:12px">Art. 1387 C.civ.</p>
+    </div>
+  </div>
+
+  <div class="section-title">Les ordonnances (art. 38)</div>
+  <div class="def-box">
+    <div class="def-title">Définition DCG</div>
+    <p>Une ordonnance est une mesure prise par le gouvernement dans des matières relevant normalement du domaine de la loi, après habilitation du Parlement.</p>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Les 6 étapes</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="background:var(--orange);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">1</span>
+          <span style="font-size:13px;color:var(--text-dim)">Le Parlement vote une loi d'habilitation → autorise le gouvernement</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="background:var(--orange);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">2</span>
+          <span style="font-size:13px;color:var(--text-dim)">Le gouvernement rédige l'ordonnance en Conseil des ministres</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="background:var(--orange);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">3</span>
+          <span style="font-size:13px;color:var(--text-dim)">Le Président de la République signe l'ordonnance</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="background:var(--orange);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">4</span>
+          <span style="font-size:13px;color:var(--text-dim)">L'ordonnance entre en vigueur IMMÉDIATEMENT</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span style="background:var(--orange);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">5</span>
+          <span style="font-size:13px;color:var(--text-dim)">Le gouvernement présente un projet de ratification au Parlement</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <span style="background:var(--orange);color:#fff;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:2px">6</span>
+          <span style="font-size:13px;color:var(--text-dim)"><span style="color:var(--green)">✅ Parlement ratifie → force de loi définitivement</span><br><span style="color:var(--red)">❌ Parlement refuse → ordonnance caduque, elle disparaît</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Le bloc réglementaire</div>
+  <div class="cards cards-2">
+    <div class="card">
+      <div class="card-label" style="color:var(--blue)">Règlement autonome</div>
+      <h3>Existe seul, sans loi</h3>
+      <ul>
+        <li>Décrets du Premier ministre</li>
+        <li>Arrêtés ministériels</li>
+        <li>Arrêtés préfectoraux</li>
+        <li>Arrêtés municipaux (maire)</li>
+      </ul>
+      <br>
+      <p style="font-size:12px;color:var(--blue)">→ Domaine distinct du domaine de la loi</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--purple)">Règlement d'application</div>
+      <h3>Précise une loi existante</h3>
+      <p>Permet la mise en œuvre concrète d'une loi.</p>
+      <br>
+      <p style="font-size:13px;color:var(--text-dim)"><strong>La LOI :</strong> "Le SMIC garantit le pouvoir d'achat..."</p>
+      <p style="font-size:13px;color:var(--text-dim)"><strong>Le DÉCRET :</strong> "Le SMIC est fixé à 11,88€/h"</p>
+    </div>
+  </div>
+
+  <div class="section-title">Les sources indirectes</div>
+  <div class="cards cards-3">
+    <div class="card">
+      <div class="card-label" style="color:var(--orange)">Usages commerciaux</div>
+      <h3>3 critères</h3>
+      <ul>
+        <li>Pratique <strong>générale</strong></li>
+        <li><strong>Constance</strong> dans le temps</li>
+        <li><strong>Notoriété</strong> suffisante</li>
+      </ul>
+      <br>
+      <p style="font-size:12px;color:var(--orange)">Ex : délais de paiement</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--blue)">Usages droit du travail</div>
+      <h3>3 critères</h3>
+      <ul>
+        <li><strong>Généralité</strong> : s'applique à tous</li>
+        <li><strong>Fixité</strong> : règles constantes</li>
+        <li><strong>Constance</strong> : attribué plusieurs fois</li>
+      </ul>
+      <br>
+      <p style="font-size:12px;color:var(--blue)">Ex : 13ème mois</p>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:var(--green)">Jurisprudence & Doctrine</div>
+      <h3>Sources créatrices</h3>
+      <p><strong>Jurisprudence :</strong> décisions des tribunaux. Comble les vides juridiques.</p>
+      <br>
+      <p><strong>Doctrine :</strong> opinions des experts (professeurs, avocats). Inspire le législateur.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CHAPITRE 4 ==================== -->
+<div class="chapter" id="ch4">
+  <div class="chapter-header">
+    <div class="chapter-num" style="background:rgba(167,139,250,0.15);color:var(--purple);">4</div>
+    <div>
+      <div class="chapter-title">Hiérarchie des normes & Contrôles</div>
+      <div class="chapter-sub">Pyramide de Kelsen · Constitutionnalité · Conventionalité · QPC</div>
+    </div>
+  </div>
+
+  <div class="section-title">La pyramide de Kelsen</div>
+  <div class="pyramid">
+    <div class="pyr-level pyr-1">👑 Bloc de constitutionnalité (Constitution + DDHC + Préambule 1946 + DUDH + CEDH + Charte env.)</div>
+    <div class="pyr-arrow">↓</div>
+    <div class="pyr-level pyr-2">🌍 Bloc international (traités et conventions internationaux)</div>
+    <div class="pyr-arrow">↓</div>
+    <div class="pyr-level pyr-3">🇪🇺 Droit de l'Union européenne (traités UE, directives, règlements)</div>
+    <div class="pyr-arrow">↓</div>
+    <div class="pyr-level pyr-4">📜 Bloc de légalité (lois ordinaires + ordonnances)</div>
+    <div class="pyr-arrow">↓</div>
+    <div class="pyr-level pyr-5">📋 Bloc réglementaire (règlements autonomes + règlements d'application)</div>
+    <div class="pyr-arrow">↓</div>
+    <div class="pyr-level pyr-6">📚 Sources indirectes (usages professionnels, jurisprudence, doctrine)</div>
+  </div>
+
+  <div class="alert alert-orange">
+    <span class="alert-icon">⚡</span>
+    <span><strong>Règle absolue :</strong> Une norme inférieure ne peut JAMAIS contredire une norme supérieure. Une loi qui contredit la Constitution = inconstitutionnelle. Un décret qui contredit une loi = illégal.</span>
+  </div>
+
+  <div class="section-title">Les 3 contrôles</div>
+  <div class="cards cards-3">
+    <div class="card highlight-orange">
+      <div class="card-label" style="color:var(--orange)">Conformité</div>
+      <h3>Traités à la Constitution</h3>
+      <p>Si un traité contredit la Constitution → on révise la Constitution d'abord (art. 54)</p>
+      <br>
+      <p style="font-size:12px;color:var(--orange)">Ex : Traité de Maastricht 1992</p>
+    </div>
+    <div class="card highlight-blue">
+      <div class="card-label" style="color:var(--blue)">Contrôle de constitutionnalité</div>
+      <h3>Loi vs Constitution</h3>
+      <p><strong>Qui :</strong> Conseil constitutionnel</p>
+      <p><strong>Voie d'action :</strong> avant promulgation (60 députés/sénateurs)</p>
+      <p><strong>Voie d'exception :</strong> QPC pendant un procès</p>
+    </div>
+    <div class="card highlight-purple">
+      <div class="card-label" style="color:var(--purple)">Contrôle de conventionalité</div>
+      <h3>Loi vs Traités</h3>
+      <p><strong>Qui :</strong> Juridictions ordinaires (sous autorité Cour de cassation + Conseil d'État)</p>
+      <p>Si contraire → elles écartent la loi et appliquent le traité</p>
+    </div>
+  </div>
+
+  <div class="alert alert-blue" style="margin-top:16px">
+    <span class="alert-icon">🔑</span>
+    <span><strong>QPC</strong> (Question Prioritaire de Constitutionnalité) : pendant un procès, n'importe quel citoyen peut demander au Conseil constitutionnel si une loi existante est conforme à la Constitution. Si inconstitutionnelle → la loi est abrogée pour tout le monde.</span>
+  </div>
+
+  <div class="section-title">Droit privé vs Droit public</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th></th><th>DROIT PRIVÉ</th><th>DROIT PUBLIC</th></tr>
+      <tr><td>Entre qui ?</td><td>Particuliers entre eux</td><td>État et particuliers</td></tr>
+      <tr><td>But</td><td>Intérêt particulier</td><td>Intérêt général</td></tr>
+      <tr><td>Branches</td><td>Civil, commercial, social</td><td>Constitutionnel, administratif, pénal, fiscal</td></tr>
+      <tr><td>Tribunal</td><td>Tribunal judiciaire</td><td>Tribunal administratif (sauf pénal)</td></tr>
+      <tr><td>Exemple</td><td>Je vends ma voiture</td><td>Je reçois une amende</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-red">
+    <span class="alert-icon">⚠️</span>
+    <span><strong>PIÈGE :</strong> Le droit pénal = DROIT PUBLIC. C'est l'État (via le procureur) qui poursuit le coupable, pas la victime. Ne jamais mettre le droit pénal dans le droit privé !</span>
+  </div>
+</div>
+
+<!-- ==================== PIÈGES ==================== -->
+<div class="chapter" id="pieges">
+  <div class="chapter-header">
+    <div class="chapter-num" style="background:rgba(247,92,92,0.15);color:var(--red);">⚠️</div>
+    <div>
+      <div class="chapter-title">Les pièges classiques à l'examen</div>
+      <div class="chapter-sub">Erreurs fréquentes · Confusions à éviter · Abréviations correctes</div>
+    </div>
+  </div>
+
+  <div class="cards cards-2">
+    <div class="card highlight-red">
+      <h3>❌ Ce qu'il ne faut pas dire</h3>
+      <ul style="margin-top:8px">
+        <li>"Droit objectif = droits d'une personne"</li>
+        <li>"La sanction est automatique"</li>
+        <li>"La directive s'adresse aux citoyens"</li>
+        <li>"Le règlement européen doit être transposé"</li>
+        <li>"Le droit pénal est du droit privé"</li>
+        <li>Écrire "C.D." ou "C.C." pour les codes</li>
+      </ul>
+    </div>
+    <div class="card highlight-green">
+      <h3>✅ Ce qu'il faut dire</h3>
+      <ul style="margin-top:8px">
+        <li>Objectif = les règles / Subjectif = mes prérogatives</li>
+        <li>Il faut une action en justice pour la sanction</li>
+        <li>La directive s'adresse aux États uniquement</li>
+        <li>Seule la directive nécessite une transposition</li>
+        <li>Le droit pénal = DROIT PUBLIC (l'État poursuit)</li>
+        <li>C.civ. / C.pén. / C.com. / C. trav. / C. conso.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">Abréviations correctes des codes</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Code</th><th>Abréviation CORRECTE</th><th>Exemples d'articles</th></tr>
+      <tr><td>Code civil</td><td><span class="tag tag-orange">C.civ.</span></td><td>Art. 1240, Art. 544, Art. 9</td></tr>
+      <tr><td>Code pénal</td><td><span class="tag tag-red">C.pén.</span></td><td>Art. 225-1, Art. 227-22</td></tr>
+      <tr><td>Code de commerce</td><td><span class="tag tag-blue">C.com.</span></td><td>Art. L.242-6</td></tr>
+      <tr><td>Code du travail</td><td><span class="tag tag-green">C. trav.</span></td><td>Art. L.3231-2, Art. L.1242-1</td></tr>
+      <tr><td>Code de la consommation</td><td><span class="tag tag-orange">C. conso.</span></td><td>Art. L.121-20-12</td></tr>
+      <tr><td>Code de la route</td><td><span class="tag tag-blue">C. route</span></td><td>Art. L.121-1</td></tr>
+    </table>
+  </div>
+
+  <div class="section-title">Articles incontournables</div>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Article</th><th>Code</th><th>Ce qu'il dit en clair</th></tr>
+      <tr><td>Art. 544</td><td>C.civ.</td><td>Définition du droit de propriété</td></tr>
+      <tr><td>Art. 9</td><td>C.civ.</td><td>Droit au respect de la vie privée</td></tr>
+      <tr><td>Art. 1240</td><td>C.civ.</td><td>Responsabilité délictuelle — tout dommage doit être réparé</td></tr>
+      <tr><td>Art. 1104</td><td>C.civ.</td><td>Bonne foi obligatoire dans les contrats</td></tr>
+      <tr><td>Art. 6</td><td>C.civ.</td><td>Impossible de déroger aux lois d'ordre public (loi impérative)</td></tr>
+      <tr><td>Art. 34</td><td>Constitution</td><td>Domaine réservé à la loi (Parlement)</td></tr>
+      <tr><td>Art. 38</td><td>Constitution</td><td>Procédure des ordonnances</td></tr>
+      <tr><td>Art. 49.3</td><td>Constitution</td><td>Le gouvernement force l'adoption d'une loi sans vote</td></tr>
+      <tr><td>Art. 55</td><td>Constitution</td><td>Les traités ratifiés > les lois françaises</td></tr>
+      <tr><td>Art. L.3231-2</td><td>C. trav.</td><td>Le SMIC garantit le pouvoir d'achat</td></tr>
+      <tr><td>Art. L.1242-1</td><td>C. trav.</td><td>Interdiction d'utiliser un CDD pour un emploi permanent</td></tr>
+      <tr><td>Art. L.242-6</td><td>C.com.</td><td>Abus de biens sociaux — 5 ans + 375 000 €</td></tr>
+      <tr><td>Art. L.121-20-12</td><td>C. conso.</td><td>Droit de rétractation de 14 jours</td></tr>
+      <tr><td>Art. 225-1</td><td>C.pén.</td><td>Prohibition de toute discrimination</td></tr>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  DCG 1 — Fondamentaux du droit · Bocquillon & Mariage · 6e édition · Réforme 2026-2027<br>
+  <span style="color:var(--text-dim);font-size:11px">Fiches de révision personnelles · Candidat libre</span>
+</footer>
+
+</body>
+</html>
